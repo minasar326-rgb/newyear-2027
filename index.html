@@ -194,8 +194,8 @@ function buildScene(){
       birth:0.15+r()*1.5, col:r()<0.16?1:(r()<0.5?0:2), ch:r()<0.30?'.':(r()<0.6?'·':'˙')});
   }
   EMBERS=[]; for(i=0;i<26;i++) EMBERS.push({x:r()*COLS,y:r()*ROWS,sp:0.35+r()*0.7,ph:r()*6.283,sw:0.5+r()*1.4,t0:2.6+r()*9});
-  CONF=[]; for(i=0;i<110;i++) CONF.push({x:r()*COLS,t0:HIT+0.05+r()*3.6,sp:0.10+r()*0.16,sw:0.5+r()*1.5,ph:r()*6.283,
-      col:r()<0.42?1:(r()<0.5?0:2),ch:'*+·.o'[Math.floor(r()*5)]});
+  CONF=[]; for(i=0;i<130;i++) CONF.push({x:r()*COLS,t0:HIT+0.05+r()*3.6,sp:0.10+r()*0.16,sw:0.5+r()*1.5,ph:r()*6.283,
+      col:r()<0.42?1:(r()<0.5?0:2),ch:'*+·.o'[Math.floor(r()*5)],z:0.35+r()*0.65});
   ROCKETS=[2.3,2.95,3.5,4.1,4.7,6.6,9.55];
   BURSTS=[
     {t:2.3, x:0.28,y:0.13, n:40, sp:19, life:1.15, seed:11,  gold:0.40, size:1},
@@ -441,7 +441,7 @@ function churchAtten(c,r){
   return 1;
 }
 function drawChurch(t,clock){
-  var appear=0.70+0.30*clamp((t-0.35)/2.1,0,1);
+  var appear=0.92+0.08*clamp((t-0.35)/2.1,0,1);
   if(appear<=0.004) return;
   var cx=CH.cx,base=CH.base,bodyTop=CH.bodyTop,bodyH=CH.bodyH,halfW=CH.halfW;
   var xL=Math.round(cx-halfW), xR=Math.round(cx+halfW);
@@ -468,13 +468,14 @@ function drawChurch(t,clock){
     var hgt=Math.max(1,base-t0);
     for(r=t0;r<=base;r++){
       var rel=(base-r)/Math.max(1,bodyH);
-      var ra=0.55+0.45*clamp((t-0.35-rel*0.55)/1.5,0,1);
+      var ra=0.92+0.08*clamp((t-0.35-rel*0.55)/1.5,0,1);
       if(ra<=0.004) continue;
       var A=appear*ra;
       var up=(base-r)/hgt;
       var dx=Math.abs(c-cx)/(halfW+1);
-      var a=(78+70*(1-up))*(0.72+0.62*(1-dx*dx));
+      var a=(74+66*(1-up))*(0.72+0.62*(1-dx*dx))*(0.84+0.30*hash(c*13.7+r*7.1));
       var ch=(dx>0.66?'░':'▒'),col=6;
+      if(r%4===2){ a*=0.76; ch='▄'; }
       var edge=(c===xL||c===xR);
       var pil=Math.abs(((c-cx)/halfW*7)-Math.round((c-cx)/halfW*7))<0.07;
       if(edge){ ch='|'; col=6; a=(c===xL)?240:198; }
@@ -619,12 +620,16 @@ function drawChurch(t,clock){
   var pw=halfW+1;
   for(c=Math.round(cx-pw);c<=cx+pw;c++){
     var pd=Math.abs(c-cx)/pw;
-    cp(c,base+1,'▄',pd<0.30?1:6,Math.round((186-70*pd)*appear));
+    cp(c,base+1,'▄',pd<0.22?1:6,Math.round((152-98*pd)*appear));
+    cp(c,base+2,'▄',pd<0.30?1:4,Math.round((52+44*(1-pd)*(1-pd))*appear));
+    cp(c,base+3,'·',pd<0.34?1:3,Math.round((38+52*Math.pow(1-pd,2.4))*appear));
   }
-  for(c=Math.round(cx-pw);c<=cx+pw;c++){
-    var pd2=Math.abs(c-cx)/pw;
-    cp(c,base+2,'▄',3,Math.round((72-30*pd2)*appear));
-    cp(c,base+3,'·',1,Math.round((46-22*pd2)*appear));
+  var refl=clamp((t-1.4)/1.6,0,1)*appear;
+  for(c=cx-3;c<=cx+3;c++){
+    var rq=1-Math.abs(c-cx)/4.0;
+    for(r=base+2;r<=base+5;r++){
+      cp(c,r,rq>0.55?'·':'░',1,Math.round((80*refl*rq)/(1+(r-base-2)*0.55)));
+    }
   }
   var pool=clamp((t-3.90)/1.1,0,1)*appear;
   for(i=0;i<6;i++){
@@ -717,11 +722,37 @@ function drawConfetti(t){
   for(var i=0;i<CONF.length;i++){
     var c=CONF[i], age=t-c.t0;
     if(age<0) continue;
-    var y=-1+age*c.sp*ROWS*0.62;
+    var z=c.z;
+    var y=-1+age*c.sp*ROWS*0.62*(0.55+0.75*z);
     if(y>ROWS+1) continue;
-    var x=c.x+Math.sin(age*c.sw+c.ph)*2.4;
-    var a=1-clamp((y-ROWS*0.8)/(ROWS*0.2),0,1);
-    put(x,y,c.ch,c.col,Math.round(230*a));
+    var x=c.x+Math.sin(age*c.sw+c.ph)*2.4*(0.5+z)+(1-z)*1.6;
+    var a=(1-clamp((y-ROWS*0.8)/(ROWS*0.2),0,1))*(0.42+0.58*z);
+    var ch=(z>0.72?c.ch:(z>0.48?'·':'.'));
+    put(x,y,ch,c.col,Math.round(238*a));
+  }
+}
+
+function drawDust(t){
+  var age=t-HIT; if(age<0||age>1.9) return;
+  var cx=(COLS-1)/2, cy=CH.base+1, r=rng(5150);
+  for(var i=0;i<80;i++){
+    var ang=(i/80)*6.2832+r()*0.55, sp=0.7+r()*1.7;
+    var d=age*sp*(2.6+r()*4.4);
+    var x=cx+Math.cos(ang)*d, y=cy+Math.sin(ang)*d*0.34-age*1.3;
+    var a=(1-age/1.9)*(0.5+r()*0.5);
+    if(a<=0.03) continue;
+    put(x,y,age<0.45?'░':(age<1.1?'·':'.'),6,Math.round(155*a));
+  }
+}
+function drawWipe(t){
+  var d=t-HIT; if(d<0||d>0.46) return;
+  var p=d/0.46, xw=p*(COLS+10)-5;
+  for(var c=Math.max(0,Math.floor(xw-3));c<Math.min(COLS,Math.floor(xw+1.2));c++){
+    for(var r=0;r<ROWS;r++){
+      var a=Math.round(215*(1-Math.abs(c-xw)/3.2));
+      if(a<=0) continue;
+      put(c,r,((r+c)%2)?'▒':'░',1,a);
+    }
   }
 }
 
@@ -741,13 +772,15 @@ function drawFrame(t){
 }
 
 /* ---------------- compose ---------------- */
-var camZ=1,camX=0,camY=0,hitFlash=0,ripR=-1,ripA=0,sweepX=-1;
+var camZ=1,camX=0,camY=0,hitFlash=0,ripR=-1,ripA=0,sweepX=-1,chroma=0;
+var chrC=null,chrc=null;
 function updateCam(t){
   hitFlash=0;
   ripR=-1; ripA=0; sweepX=-1;
   if(t>HIT){ var ra2=t-HIT; ripR=ra2*1.25; ripA=Math.max(0,1-ra2/0.9); }
   if(t>4.55&&t<5.7){ sweepX=(t-4.55)/1.15; }
   if(t>HIT) hitFlash=0.22*Math.exp(-(t-HIT)*9);
+  chroma=(t>HIT)?0.55*Math.exp(-(t-HIT)*10):0;
   var z=1+0.052*easeInOut(clamp(t/13.2,0,1));
   if(t>HIT){ var a=t-HIT; z+=0.045*Math.exp(-a*7)*Math.cos(a*20); }
   camZ=z;
@@ -789,6 +822,18 @@ function composite(clock){
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.drawImage(scene,0,0,W,H);
   ctx.restore();
+  if(chroma>0.02){
+    if(!chrC){ chrC=document.createElement('canvas'); chrC.width=scene.width; chrC.height=scene.height; chrc=chrC.getContext('2d'); }
+    var off=Math.round(3.5*chroma*DPR);
+    chrc.setTransform(1,0,0,1,0,0); chrc.globalCompositeOperation='source-over'; chrc.globalAlpha=1;
+    chrc.clearRect(0,0,chrC.width,chrC.height);
+    chrc.drawImage(scene,0,0);
+    chrc.globalCompositeOperation='multiply'; chrc.fillStyle='#ff4a28'; chrc.fillRect(0,0,chrC.width,chrC.height);
+    chrc.globalCompositeOperation='source-over';
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=chroma*0.6;
+    ctx.drawImage(chrC,off,0,W,H); ctx.drawImage(chrC,-off,0,W,H);
+    ctx.restore();
+  }
   if(vignette){ ctx.globalAlpha=1; ctx.fillStyle=vignette; ctx.fillRect(0,0,W,H); }
   if(ripA>0.01){
     var rad=ripR*Math.max(W,H)*0.62;
@@ -807,6 +852,17 @@ function composite(clock){
     sw.addColorStop(1,'rgba(255,220,160,0)');
     ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1;
     ctx.fillStyle=sw; ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='source-over';
+  }
+  /* drifting haze */
+  for(var hi=0;hi<2;hi++){
+    var hx=((clock*(11+hi*7)+hi*W*0.6)%(W*1.7))-W*0.35;
+    var hy=H*(0.74+hi*0.12);
+    var hg=ctx.createRadialGradient(hx,hy,0,hx,hy,W*(0.62+hi*0.18));
+    hg.addColorStop(0,'rgba(255,190,120,'+(0.048-hi*0.014).toFixed(3)+')');
+    hg.addColorStop(1,'rgba(255,190,120,0)');
+    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1;
+    ctx.fillStyle=hg; ctx.fillRect(0,0,W,H);
     ctx.globalCompositeOperation='source-over';
   }
   if(hitFlash>0){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=hitFlash; ctx.fillStyle='#fff3d0'; ctx.fillRect(0,0,W,H); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; }
@@ -879,9 +935,11 @@ function sceneDraw(t,clock){
   GOX=camX*1.15; GOY=camY*1.15;
   drawCrowd(t,clock);
   drawConfetti(t);
+  drawDust(t);
   drawGround(t);
   GOX=0; GOY=0;
   drawFrame(t);
+  drawWipe(t);
   renderGrid();
   paintSolid();
   drawLight(t,clock);
@@ -899,10 +957,15 @@ function frame(now){
   if(t<0){
     clearGrid();
     SOLID.length=0;
-    drawSky(2.0,clock);
-
-    renderGrid();
     updateCam(0);
+    GOX=camX*0.30; GOY=camY*0.30;
+    drawSky(2.0,clock); drawMoon(2.0,clock);
+    GOX=camX*0.70; GOY=camY*0.70;
+    drawChurch(2.0,clock);
+    GOX=0; GOY=0;
+    renderGrid();
+    paintSolid();
+    drawLight(2.0,clock);
     composite(clock);
   } else {
     sceneDraw(q(t>15?15:t),clock);
@@ -930,8 +993,10 @@ var qs=location.search||'';
 var mf=/[?&]frame=([0-9.]+)/.exec(qs);
 if(mf){ frozen=parseFloat(mf[1]); tapEl.classList.add('hide'); }
 if(/[?&]tap=1/.test(qs)){ frozen=null; setTimeout(begin,80); }
+if(/[?&]rec=1/.test(qs)){ frozen=null; tapEl.classList.add('hide'); }
 setTimeout(function(){ layout(); buildVignette(); },300);
 window.__seek=function(x){ frozen=(x===null?null:x); };
+window.__begin=function(){ running=false; begin(); };
 window.__shot=function(){ return cv.toDataURL('image/jpeg',0.92); };
 requestAnimationFrame(frame);
 })();
