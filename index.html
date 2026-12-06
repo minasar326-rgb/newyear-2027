@@ -145,7 +145,7 @@ function buildType(){
   var sy=Math.max(1,Math.round(sx*cellW/cellH));
   var w=4*5*sx+3*1, h=9*sy;
   YR.sx=sx; YR.sy=sy; YR.w=w; YR.h=h;
-  YR.left=Math.round((COLS-w)/2); YR.top=Math.round(ROWS*0.095);
+  YR.left=Math.round((COLS-w)/2); YR.top=Math.round(ROWS*0.070);
   YR.digits=[]; YR.cells=[];
   var x=YR.left;
   for(var i=0;i<4;i++){
@@ -338,8 +338,11 @@ function drawYear(t,clock){
     var locked=age>0.55;
     for(var i=0;i<D.cells.length;i++){
       var cell=D.cells[i], rad=cell[2];
-      var a=clamp((age-0.30*rad)/0.45,0,1);
+      var dly=0.30*rad+0.30*hash(cell[0]*3.7+cell[1]*1.9);
+      var pp=clamp((age-dly)/0.60,0,1);
+      var a=pp;
       if(a<=0.02) continue;
+      var fall=(1-ease(pp))*9;
       var col;
       if(t>=HIT && t<HIT+0.28) col=5;
       else if(cell[1]<YR.top+2*YR.sy) col=5;
@@ -348,7 +351,7 @@ function drawYear(t,clock){
       var al=255;
       if(!locked) al=Math.round(200*a+40);
       if(locked && t>HIT) al=Math.round(255*(0.90+0.10*Math.sin(clock*1.6)));
-      pushSolid(cell[0],cell[1],col,al);
+      pushSolid(cell[0],cell[1]-fall,col,al);
     }
     if(age>0.5 && age<1.25){
       var rr=(1-Math.pow(1-(age-0.5)/0.75,2))*Math.max(6,D.cx*0.9);
@@ -367,7 +370,7 @@ function drawGreeting(t,clock){
   var start=6.3, a=clamp((t-start)/1.5,0,1);
   if(a<=0.01) return;
   var rise=(1-ease(a))*10;
-  var fs=cellH*2.05;
+  var fs=cellH*1.85;
   sctx.save();
   sctx.globalAlpha=a*0.97;
   sctx.textAlign='center'; sctx.textBaseline='middle';
@@ -410,38 +413,35 @@ function drawCredit(t){
 /* ---------------- church ---------------- */
 var CH={},catPos={left:0,top:0,w:29,h:12};
 function buildChurch(){
-  catPos.w=CAT[0].length; catPos.h=CAT.length;
-  catPos.left=Math.round((COLS-catPos.w)/2);
-  catPos.top=Math.round(ROWS*0.655);
   CH.cx=(COLS-1)/2;
   CH.base=Math.round(ROWS*0.758);
   CH.halfW=Math.max(12,Math.min(Math.floor(COLS*0.40),Math.round(ROWS*0.345)));
-  CH.bodyH=Math.max(9,Math.round(ROWS*0.195));
+  CH.bodyH=Math.max(9,Math.round(ROWS*0.185));
   CH.bodyTop=CH.base-CH.bodyH;
   CH.naveW=Math.round(CH.halfW*0.47);
   CH.naveTop=CH.bodyTop-Math.max(3,Math.round(ROWS*0.062));
   CH.drumH=Math.max(2,Math.round(ROWS*0.047));
   CH.drumTop=CH.naveTop-CH.drumH;
   CH.cdR=Math.max(4,Math.round(CH.halfW*0.42));
-  CH.cdRy=Math.max(3,Math.round(ROWS*0.078));
+  CH.cdRw=Math.max(3,Math.round(CH.cdR*0.80));
+  CH.cdRy=Math.max(5,Math.round(ROWS*0.126));
   CH.domeTop=CH.drumTop-CH.cdRy;
   CH.sideX=Math.round(CH.halfW*0.72);
-  CH.sdR=Math.max(3,Math.round(CH.cdR*0.58));
-  CH.sdRy=Math.max(2,Math.round(ROWS*0.060));
+  CH.sdR=Math.max(3,Math.round(CH.cdR*0.60));
+  CH.sdRw=Math.max(2,Math.round(CH.sdR*0.76));
+  CH.sdRy=Math.max(4,Math.round(ROWS*0.098));
   CH.sdrumH=Math.max(1,Math.round(ROWS*0.031));
   CH.sDrumTop=CH.bodyTop-CH.sdrumH-1;
   CH.sDomeTop=CH.sDrumTop-CH.sdRy;
   CH.crossHt=Math.max(2,Math.min(4,Math.round(ROWS*0.062)));
-  CH.greetRow=Math.min(YR.top+YR.h+1.9,CH.domeTop-CH.crossHt-2.2);
+  CH.greetRow=Math.max(YR.top+YR.h+1.5,CH.domeTop-CH.crossHt-2.6);
+  buildCat();
 }
 function churchAtten(c,r){
-  var ex=(c-(catPos.left+catPos.w/2))/(catPos.w/2+0.8);
-  var ey=(r-(catPos.top+catPos.h/2))/(catPos.h/2+0.6);
-  var d=Math.sqrt(ex*ex+ey*ey);
-  return 0.30+0.70*clamp((d-0.99)/0.26,0,1);
+  return 1;
 }
 function drawChurch(t,clock){
-  var appear=clamp((t-2.05)/2.7,0,1);
+  var appear=0.70+0.30*clamp((t-0.35)/2.1,0,1);
   if(appear<=0.004) return;
   var cx=CH.cx,base=CH.base,bodyTop=CH.bodyTop,bodyH=CH.bodyH,halfW=CH.halfW;
   var xL=Math.round(cx-halfW), xR=Math.round(cx+halfW);
@@ -468,20 +468,21 @@ function drawChurch(t,clock){
     var hgt=Math.max(1,base-t0);
     for(r=t0;r<=base;r++){
       var rel=(base-r)/Math.max(1,bodyH);
-      var ra=clamp((t-2.05-rel*0.95)/1.0,0,1);
+      var ra=0.55+0.45*clamp((t-0.35-rel*0.55)/1.5,0,1);
       if(ra<=0.004) continue;
       var A=appear*ra;
       var up=(base-r)/hgt;
-      var a=58+62*up;
-      var ch='░',col=7;
+      var dx=Math.abs(c-cx)/(halfW+1);
+      var a=(78+70*(1-up))*(0.72+0.62*(1-dx*dx));
+      var ch=(dx>0.66?'░':'▒'),col=6;
       var edge=(c===xL||c===xR);
       var pil=Math.abs(((c-cx)/halfW*7)-Math.round((c-cx)/halfW*7))<0.07;
       if(edge){ ch='|'; col=6; a=(c===xL)?240:198; }
       else if(r===t0){ ch='▄'; col=6; a=248; }
       else if(r===base){ ch='▄'; col=6; a=160; }
       else if(inNave(c)&&Math.abs(Math.abs(c-cx)-(naveW+1))<0.5&&r>=naveTop){ ch='|'; col=6; a=238; }
-      else if(pil){ ch='|'; col=6; a=140+50*up; }
-      else if(r===t0+1){ ch='▒'; col=6; a+=26; }
+      else if(pil){ ch='|'; col=6; a=206+34*up; }
+      else if(r===t0+1){ ch='▒'; col=5; a=150+30*up; }
       cp(c,r,ch,col,Math.round(a*A));
     }
   }
@@ -489,6 +490,7 @@ function drawChurch(t,clock){
   /* ---- arcade: lit door in the middle, windows either side ---- */
   function arch(ax,topRow,w,door){
     var hw=Math.floor(w/2), A=appear;
+    for(r=topRow+1;r<=base-1;r++) for(c=ax-hw+1;c<=ax+hw-1;c++) cp(c,r,'▒',7,Math.round(104*A));
     cp(ax-hw,topRow,'/',6,Math.round(246*A)); cp(ax+hw,topRow,'\\',6,Math.round(246*A));
     for(c=ax-hw+1;c<=ax+hw-1;c++) cp(c,topRow,'-',6,Math.round(240*A));
     for(r=topRow+1;r<=base-1;r++){
@@ -510,6 +512,16 @@ function drawChurch(t,clock){
       cp(ax-1,wy,'·',1,Math.round(96*wl));
       cp(ax+1,wy,'·',1,Math.round(96*wl));
       for(i=1;i<=4;i++) cp(ax,wy+i,'·',1,Math.round((165-i*32)*wl));
+    }
+  }
+  /* ---- lit portal: warm doorway glow in the nave ---- */
+  var pw2=Math.max(2,Math.round(halfW*0.13)), pTop=bodyTop+6;
+  var litp=(0.55+0.45*clamp((t-0.6)/1.6,0,1))*appear;
+  for(r=pTop;r<=base-1;r++){
+    var f=(r-pTop)/Math.max(1,(base-1-pTop));
+    for(c=cx-pw2;c<=cx+pw2;c++){
+      var ex2=1-Math.abs(c-cx)/(pw2+0.7);
+      cs(c,r,1,Math.round((34+96*f*f)*ex2*ex2*litp));
     }
   }
   var aw=Math.max(5,Math.min(9,Math.round(halfW*0.28)))|1;
@@ -542,28 +554,31 @@ function drawChurch(t,clock){
     }
   }
 
-  /* ---- domes: ribs, tile rings, rim light ---- */
+  /* ---- domes: round profile, lit masonry, ribs ---- */
   function dome(dcx,baseY,rx,ry){
-    var A=appear;
-    for(var r2=Math.round(baseY-ry);r2<=baseY;r2++){
-      var ny=(r2-baseY)/ry;
-      if(ny<-1) continue;
-      var hw=rx*Math.sqrt(Math.max(0,1-ny*ny));
-      var x0=Math.round(dcx-hw), x1=Math.round(dcx+hw);
-      var crown=(x1-x0)<5;
-      for(var c2=x0;c2<=x1;c2++){
-        var ch='▒',col=7,a=104+44*clamp(-ny,0,1);
-        if(c2===x0){ ch='/'; col=6; a=248; }
-        else if(c2===x1){ ch='\\'; col=6; a=248; }
-        else if(crown){ ch='▄'; col=6; a=250; }
-        else {
-          for(var rb=-1;rb<=1;rb++){
-            if(Math.abs(c2-(dcx+rb*rx*0.44))<0.52){ ch='|'; col=6; a=205; }
+    var A=appear, ribs=[-0.66,-0.33,0,0.33,0.66];
+    var top=new Array(2*rx+3);
+    for(var j=0;j<top.length;j++){
+      var nxx=(j-rx-1)/rx, axx=Math.abs(nxx);
+      top[j]=baseY-ry*(1-Math.pow(Math.min(1,axx),2.35));
+    }
+    for(var c2=Math.round(dcx-rx);c2<=dcx+rx;c2++){
+      var j=c2-Math.round(dcx-rx)+1;
+      var nx=(c2-dcx)/rx, ax=Math.abs(nx);
+      var t0=Math.round(top[j]);
+      var dy=Math.abs(Math.round(top[j+1])-Math.round(top[j]));
+      for(var r2=t0;r2<=baseY;r2++){
+        var ch='▒',col=7,a=118+86*(1-ax)*(0.55+0.45*(1-(r2-t0)/Math.max(1,ry)));
+        if(r2===t0){
+          ch = dy<=0?'▄' : (dy===1 ? (nx<0?'/':'\\') : '|');
+          col=6; a=250;
+        } else {
+          for(var q=0;q<ribs.length;q++){
+            if(Math.abs(nx-ribs[q])<0.055 && r2>t0+1){ ch='|'; col=6; a=170; }
           }
-          if(Math.abs(ny+0.55)<0.09){ ch='.'; col=6; a=190; }
+          if(r2===baseY){ ch='▄'; col=6; a=210; }
         }
-        if(c2===x1&&ny<0.55){ col=0; a=210; }
-        else if(c2===x0&&ny<0.55){ col=1; a=150; }
+        if(nx>0.78 && r2>t0){ col=5; a=190; ch='|'; }
         cp(c2,r2,ch,col,Math.round(a*A));
       }
     }
@@ -572,15 +587,14 @@ function drawChurch(t,clock){
   /* ---- crosses ---- */
   function cross(x,baseY,arm,ht,a0){
     var a=Math.round(a0*appear*(0.92+0.30*glint)); if(a>255)a=255;
-    var ay=baseY-Math.round(ht*0.50);
+    var ay=baseY-Math.round(ht*0.62);
     for(var r2=baseY-ht;r2<=baseY;r2++) cs(x,r2,1,a);
     for(var c2=x-arm;c2<=x+arm;c2++) cs(c2,ay,1,a);
-    cs(x-arm,ay-1,1,Math.round(a*0.72));
-    cs(x+arm,ay-1,1,Math.round(a*0.72));
-    cs(x,baseY-ht-1,1,Math.round(a*0.82));
-    var g=Math.round(104*appear*(0.70+0.60*glint));
+    cs(x,baseY-ht-1,1,Math.round(a*0.80));
+    cs(x-arm-1,ay,1,Math.round(a*0.55));
+    cs(x+arm+1,ay,1,Math.round(a*0.55));
+    var g=Math.round(100*appear*(0.70+0.60*glint));
     cp(x-1,ay-2,'·',1,g); cp(x+1,ay-2,'·',1,g);
-    cp(x-arm-1,ay,'·',1,Math.round(g*0.8)); cp(x+arm+1,ay,'·',1,Math.round(g*0.8));
     if(glint>0.45){
       cp(x,ay-2,'*',0,Math.round(230*glint));
       cp(x-arm-1,ay-1,'*',0,Math.round(150*glint));
@@ -588,18 +602,18 @@ function drawChurch(t,clock){
     }
   }
 
-  drum(cx,CH.drumTop,CH.cdR,naveTop);
-  drum(cx-CH.sideX,CH.sDrumTop,CH.sdR,bodyTop);
-  drum(cx+CH.sideX,CH.sDrumTop,CH.sdR,bodyTop);
+  drum(cx,CH.drumTop,CH.cdRw,naveTop);
+  drum(cx-CH.sideX,CH.sDrumTop,CH.sdRw,bodyTop);
+  drum(cx+CH.sideX,CH.sDrumTop,CH.sdRw,bodyTop);
   dome(cx,CH.drumTop,CH.cdR,CH.cdRy);
   dome(cx-CH.sideX,CH.sDrumTop,CH.sdR,CH.sdRy);
   dome(cx+CH.sideX,CH.sDrumTop,CH.sdR,CH.sdRy);
-  drumWindows(cx,CH.drumTop,CH.cdR,0);
-  drumWindows(cx-CH.sideX,CH.sDrumTop,CH.sdR,0.18);
-  drumWindows(cx+CH.sideX,CH.sDrumTop,CH.sdR,0.36);
+  drumWindows(cx,CH.drumTop,CH.cdRw,0);
+  drumWindows(cx-CH.sideX,CH.sDrumTop,CH.sdRw,0.18);
+  drumWindows(cx+CH.sideX,CH.sDrumTop,CH.sdRw,0.36);
   cross(cx,CH.domeTop-1,2,CH.crossHt,255);
-  cross(cx-CH.sideX,CH.sDomeTop-1,1,3,240);
-  cross(cx+CH.sideX,CH.sDomeTop-1,1,3,240);
+  cross(cx-CH.sideX,CH.sDomeTop-1,1,3,236);
+  cross(cx+CH.sideX,CH.sDomeTop-1,1,3,236);
 
   /* ---- plaza, steps, doorway light ---- */
   var pw=halfW+1;
@@ -635,7 +649,6 @@ function drawCrowd(t,clock){
     put(x,base-1,'·',1,Math.round(140*appear*fl));
   }
 }
-
 function drawMoon(t,clock){
   var a=clamp((t-0.4)/1.6,0,1);
   if(a<=0.01) return;
@@ -653,74 +666,53 @@ function drawMoon(t,clock){
 }
 
 /* ---------------- cat ---------------- */
-var CAT=[
-'         /\\_______/\\         ',
-'        /           \\        ',
-'       |   o     o   |       ',
-'       |      ^      |       ',
-'       |   \\_____/   |       ',
-'        \\           /        ',
-'         \\_________/         ',
-'          /|     |\\          ',
-'         / |     | \\         ',
-'           |     |           ',
-'          _|     |_          ',
-'         (__)   (__)         '
-];
+var CATG={cx:0,base:0,x0:0};
+function buildCat(){
+  CATG.x0=Math.round(CH.cx)-4;
+  CATG.base=CH.base+1;
+  catPos.left=0; catPos.w=0;
+  catPos.top=0; catPos.h=0;
+}
 function drawCat(t,clock){
-  var appear=clamp((t-1.45)/1.1,0,1);
-  if(appear<=0.01) return;
-  var happy=(t>=HIT);
-  var blink=((clock%4.4)<0.14);
-  var bob=0;
-  if(happy) bob=Math.sin((t-HIT)*7.2)>0.30?-1:0;
-  else bob=Math.sin(clock*1.1)>0.94?-1:0;
-  var w=catPos.w;
-  var top=catPos.top+bob;
-  var left=catPos.left;
-  var alpha=Math.round(255*appear);
-  /* body mass: soft fill between the outline so the cat reads as a silhouette */
-  for(var r=0;r<CAT.length;r++){
-    var line=CAT[r], f=-1, l=-1;
-    for(var c=0;c<line.length;c++){ if(line.charAt(c)!==' '){ if(f<0)f=c; l=c; } }
+  var A=clamp((t-1.30)/1.05,0,1); if(A<=0.01) return;
+  var happy=(t>=HIT), blink=((clock%4.6)<0.13);
+  var bob = happy ? (Math.sin((t-HIT)*7.0)>0.25?-1:0) : (Math.sin(clock*1.1)>0.95?-1:0);
+  var x0=CATG.x0, by=CATG.base+bob, c, r, i, j;
+  var art=[
+    "  /\\_/\\  ",
+    " ( o.o ) ",
+    " (  ^  ) ",
+    "  \\___/  ",
+    " /|   |\\ ",
+    "  |   |  ",
+    " (|___|) "
+  ];
+  var top=by-art.length+1;
+  for(i=0;i<art.length;i++){
+    var line=art[i], f=-1, l=-1;
+    for(j=0;j<line.length;j++) if(line.charAt(j)!==' '){ if(f<0) f=j; l=j; }
     if(f<0) continue;
-    for(var c2=f+1;c2<l;c2++){
-      if(line.charAt(c2)!==' ') continue;
-      var vv=1-r/(CAT.length-1), side=(c2-(f+l)/2)/((l-f)/2+1);
-      if(r>=1&&r<=6&&Math.abs(side)<0.72) continue;   /* keep the face clear */
-      var av=alpha*(0.10+0.09*vv+0.06*(1-Math.abs(side)));
-      put(left+c2,top+r,'▒',6,Math.round(av));
+    for(c=x0+f;c<=x0+l;c++) pushSolid(c,top+i,4,Math.round(250*A));
+  }
+  for(i=0;i<art.length;i++){
+    var ln=art[i];
+    for(j=0;j<ln.length;j++){
+      var ch=ln.charAt(j); if(ch===' ') continue;
+      if(ch==='o'&&blink) ch='-';
+      put(x0+j,top+i,ch,ch==='o'?1:6,Math.round((ch==='o'?254:214)*A));
     }
   }
-  /* outline, with warm rim light on the top edge */
-  for(var r=0;r<CAT.length;r++){
-    var line=CAT[r];
-    for(var c=0;c<line.length;c++){
-      var ch=line.charAt(c);
-      if(ch===' ') continue;
-      var col=0, above=(r>0?CAT[r-1].charAt(c):' ');
-      var rim=(above===' ');
-      if(ch==='o'||ch==='^'){ col=1; if(blink&&ch==='o') ch='-'; if(happy&&ch==='o') ch='^'; }
-      else if(rim) col=1;
-      put(left+c,top+r,ch,col,rim&&ch!=='o'&&ch!=='^'?Math.round(alpha*0.92):alpha);
-    }
+  /* warm rim on the lit side */
+  for(i=1;i<art.length;i++){
+    var l2=art[i].length-1; while(l2>=0&&art[i].charAt(l2)===' ') l2--;
+    pushSolid(x0+l2+1,top+i,1,Math.round((96+14*i)*A));
   }
-  var tw=Math.sin(clock*(happy?4.2:2.2));
-  var ty=top+8, tx=left+w-1;
-  put(tx+1,ty+(tw>0.2?-1:0),'~',0,alpha);
-  put(tx+2,ty-(tw>0.5?1:0),'~',1,alpha);
   if(happy){
-    var hy=top-4, hx=left+11;
-    var tw2=0.6+0.4*Math.sin(clock*3.4);
-    put(hx,hy,'*',1,Math.round(alpha*tw2));
-    put(hx-1,hy,'·',1,Math.round(alpha*0.7*tw2));
-    put(hx+1,hy,'·',1,Math.round(alpha*0.7*tw2));
-    put(hx,hy-1,'·',0,Math.round(alpha*0.8*tw2));
-    put(hx,hy+1,'·',0,Math.round(alpha*0.5*tw2));
+    var sp=Math.sin((t-HIT)*6.4);
+    if(sp>0.2){ put(x0+9,top-1,'*',0,Math.round(215*sp*A)); put(x0-1,top,'*',0,Math.round(150*sp*A)); }
   }
 }
 
-/* ---------------- confetti ---------------- */
 function drawConfetti(t){
   for(var i=0;i<CONF.length;i++){
     var c=CONF[i], age=t-c.t0;
@@ -749,11 +741,14 @@ function drawFrame(t){
 }
 
 /* ---------------- compose ---------------- */
-var camZ=1,camX=0,camY=0,hitFlash=0;
+var camZ=1,camX=0,camY=0,hitFlash=0,ripR=-1,ripA=0,sweepX=-1;
 function updateCam(t){
   hitFlash=0;
+  ripR=-1; ripA=0; sweepX=-1;
+  if(t>HIT){ var ra2=t-HIT; ripR=ra2*1.25; ripA=Math.max(0,1-ra2/0.9); }
+  if(t>4.55&&t<5.7){ sweepX=(t-4.55)/1.15; }
   if(t>HIT) hitFlash=0.22*Math.exp(-(t-HIT)*9);
-  var z=1+0.030*easeInOut(clamp(t/15,0,1));
+  var z=1+0.052*easeInOut(clamp(t/13.2,0,1));
   if(t>HIT){ var a=t-HIT; z+=0.045*Math.exp(-a*7)*Math.cos(a*20); }
   camZ=z;
   camX=Math.sin(t*0.42)*2.0; camY=Math.cos(t*0.31)*1.4;
@@ -795,6 +790,25 @@ function composite(clock){
   ctx.drawImage(scene,0,0,W,H);
   ctx.restore();
   if(vignette){ ctx.globalAlpha=1; ctx.fillStyle=vignette; ctx.fillRect(0,0,W,H); }
+  if(ripA>0.01){
+    var rad=ripR*Math.max(W,H)*0.62;
+    var rg=ctx.createRadialGradient(W/2,H*0.46,Math.max(0,rad-Math.min(W,H)*0.09),W/2,H*0.46,rad+Math.min(W,H)*0.09);
+    rg.addColorStop(0,'rgba(255,214,150,0)');
+    rg.addColorStop(0.5,'rgba(255,224,170,'+(0.55*ripA).toFixed(3)+')');
+    rg.addColorStop(1,'rgba(255,214,150,0)');
+    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1;
+    ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='source-over';
+  }
+  if(sweepX>=0){
+    var sw=ctx.createLinearGradient((sweepX-0.10)*W,0,(sweepX+0.10)*W,H);
+    sw.addColorStop(0,'rgba(255,220,160,0)');
+    sw.addColorStop(0.5,'rgba(255,235,200,0.16)');
+    sw.addColorStop(1,'rgba(255,220,160,0)');
+    ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1;
+    ctx.fillStyle=sw; ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='source-over';
+  }
   if(hitFlash>0){ ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=hitFlash; ctx.fillStyle='#fff3d0'; ctx.fillRect(0,0,W,H); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1; }
   ctx.globalCompositeOperation='lighter';
   ctx.globalAlpha=0.035;
@@ -805,6 +819,7 @@ function composite(clock){
 
 /* ---------------- light & ground ---------------- */
 function drawGround(t){
+  if(catPos.w<1) return;
   var w=catPos.w, left=catPos.left;
   var top=catPos.top+catPos.h-1;
   var a=Math.round(78*clamp((t-1.8)/1.2,0,1));
@@ -828,9 +843,16 @@ function drawLight(t,clock){
   sctx.save();
   sctx.globalCompositeOperation='lighter';
   sctx.fillStyle=g; sctx.fillRect(0,0,W,H);
+  var cxp=x0+(CATG.x0+4.5)*cellW, cyp=y0+(CATG.base-3)*cellH;
+  var g3=sctx.createRadialGradient(cxp,cyp,0,cxp,cyp,Math.max(W,H)*0.16);
+  var i3=0.085*clamp((t-1.5)/1.4,0,1);
+  g3.addColorStop(0,'rgba(255,186,96,'+i3.toFixed(3)+')');
+  g3.addColorStop(1,'rgba(0,0,0,0)');
+  sctx.save(); sctx.globalCompositeOperation='lighter'; sctx.fillStyle=g3;
+  sctx.fillRect(0,0,W,H); sctx.restore();
   var cy2=y0+(CH.drumTop+1)*cellH;
   var g2=sctx.createRadialGradient(W/2,cy2,0,W/2,cy2,Math.max(W,H)*0.46);
-  var i2=(0.052+0.016*Math.sin(clock*1.3))*clamp((t-2.6)/2.2,0,1);
+  var i2=(0.038+0.014*Math.sin(clock*1.3))*(0.62+0.38*clamp((t-0.3)/2.0,0,1));
   if(t>HIT) i2+=0.10*Math.exp(-(t-HIT)*5.5);
   g2.addColorStop(0,'rgba(255,178,74,'+i2.toFixed(3)+')');
   g2.addColorStop(0.5,'rgba(255,150,50,'+(i2*0.34).toFixed(3)+')');
@@ -857,7 +879,6 @@ function sceneDraw(t,clock){
   GOX=camX*1.15; GOY=camY*1.15;
   drawCrowd(t,clock);
   drawConfetti(t);
-  drawCat(t,clock);
   drawGround(t);
   GOX=0; GOY=0;
   drawFrame(t);
@@ -879,7 +900,7 @@ function frame(now){
     clearGrid();
     SOLID.length=0;
     drawSky(2.0,clock);
-    drawCat(-1,clock);
+
     renderGrid();
     updateCam(0);
     composite(clock);
