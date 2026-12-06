@@ -132,14 +132,14 @@ function rng(seed){ var a=seed>>>0; return function(){ a=(a+0x6D2B79F5)>>>0; var
 /* ---------- timeline ---------- */
 var HIT=10.2, YEAR_ROW=18, YEAR_SX=2;
 var BURSTS=[
- {t:2.4, x:0.30,y:0.17, n:36, sp:16, life:1.00, seed:11,  gold:0.40},
- {t:3.6, x:0.72,y:0.10, n:40, sp:20, life:1.10, seed:101, gold:0.40},
- {t:4.8, x:0.45,y:0.05, n:40, sp:22, life:1.10, seed:202, gold:0.35},
- {t:6.0, x:0.16,y:0.22, n:36, sp:17, life:1.00, seed:303, gold:0.55},
- {t:7.2, x:0.84,y:0.20, n:36, sp:17, life:1.00, seed:404, gold:0.30},
- {t:8.4, x:0.50,y:0.12, n:44, sp:24, life:1.20, seed:505, gold:0.60},
- {t:HIT, x:0.50,y:0.08, n:64, sp:30, life:1.70, seed:606, gold:0.70},
- {t:HIT+0.30, x:0.50,y:0.08, n:44, sp:18, life:1.30, seed:707, gold:0.85}
+ {t:2.4, x:0.30,y:0.17, n:34, sp:16, life:1.00, seed:11,  gold:0.40},
+ {t:3.6, x:0.72,y:0.10, n:38, sp:20, life:1.10, seed:101, gold:0.40},
+ {t:4.8, x:0.45,y:0.05, n:38, sp:22, life:1.10, seed:202, gold:0.35},
+ {t:6.0, x:0.16,y:0.22, n:34, sp:17, life:1.00, seed:303, gold:0.55},
+ {t:7.2, x:0.84,y:0.20, n:34, sp:17, life:1.00, seed:404, gold:0.30},
+ {t:8.4, x:0.50,y:0.12, n:42, sp:24, life:1.20, seed:505, gold:0.60},
+ {t:HIT, x:0.50,y:0.08, n:72, sp:30, life:1.70, seed:606, gold:0.70},
+ {t:HIT+0.30, x:0.50,y:0.08, n:40, sp:17, life:1.30, seed:707, gold:0.85}
 ];
 var STARS=(function(){ var r=rng(9001),a=[],i; for(i=0;i<190;i++) a.push({x:r(),y:r()*0.95,p:r()*6.283,s:0.5+r()*1.7,c:r()<0.13?1:2,ch:r()<0.3?'.':'·'}); return a; })();
 var CONF=(function(){ var r=rng(4242),a=[],i; for(i=0;i<90;i++) a.push({x:r(),t0:HIT+r()*4.5,sp:0.11+r()*0.13,sw:0.5+r()*1.4,ph:r()*6.283,c:r()<0.4?1:(r()<0.5?0:2),ch:'*+.·o'[Math.floor(r()*5)]}); return a; })();
@@ -211,7 +211,7 @@ function drawBursts(t){
     }
     var r=rng(B.seed),n=B.n,i,tr;
     for(i=0;i<n;i++){
-      var ang=(i/n)*6.2832+r()*0.4, rmul=0.62+0.38*r();
+      var ang=(i/n)*6.2832+r()*0.22, rmul=0.74+0.26*r();
       var gold=(r()<B.gold);
       for(tr=0;tr<3;tr++){
         var a2=age-tr*0.06;
