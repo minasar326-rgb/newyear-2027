@@ -1,3 +1,27 @@
-Music: Auld Lang Syne (traditional Scottish folk melody, public domain).
-Arrangement, performance and recording: synthesised for this page, no sampled or third-party recording.
-No Instagram or other copyrighted audio is used.
+New Year 2027 - ASCII animation page
+====================================
+
+MUSIC
+Track: "Auld Lang Syne" - traditional Scottish folk melody, public domain.
+Arrangement, performance and recording: synthesised for this page with a small additive-synthesis
+script (make_music.py in this folder). No sampled audio, no third-party recording, no Instagram or
+other social audio. The melody is public domain and the synthesised recording was made for this page.
+
+CREDIT ON THE PAGE
+A small line at the bottom of the final card reads: "Auld Lang Syne (traditional) - ascii".
+
+HOW IT IS BUILT
+- index.html is one self-contained file: a canvas ASCII renderer plus the music embedded as a base64
+  MP3 data URI. No external requests, no libraries, no build step.
+- src/index.template.html is the same page before the audio is embedded (placeholder __AUDIO_B64__).
+- music.mp3 is the 15-second music bed (mono, 96 kbps).
+- make_music.py regenerates music.wav / music.mp3 from scratch (numpy only).
+
+PLAYBACK
+Tap once anywhere to start (browser autoplay rules). The piece runs 15 seconds, then holds on the
+final card. Works with sound off.
+
+SCENE
+Drawn entirely in code: a Coptic church silhouette (central dome, side domes, crosses, lit arched
+windows and door), a cat in front of it, candles along the ground, fireworks, stars and a moon.
+Nothing is copied from any other video or artwork.
