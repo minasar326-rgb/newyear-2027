@@ -49,7 +49,7 @@ function layout(){
   DPR=Math.min(window.devicePixelRatio||1,2);
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   cv.style.width=W+'px'; cv.style.height=H+'px';
-  ROWS=Math.round(H/13.0); if(ROWS<40)ROWS=40; if(ROWS>92)ROWS=92;
+  ROWS=Math.round(H/13.0); if(ROWS<56)ROWS=56; if(ROWS>80)ROWS=80;
   cellH=H/ROWS; fontPx=cellH/1.15;
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.font=fontPx+'px '+FONT;
@@ -57,7 +57,7 @@ function layout(){
   if(!adv||!isFinite(adv))adv=fontPx*0.6;
   cellW=adv;
   var stageW=Math.min(W,H*0.60);
-  COLS=Math.max(30,Math.min(96,Math.floor(stageW/cellW)));
+  COLS=Math.max(30,Math.min(64,Math.floor(stageW/cellW)));
   x0=(W-COLS*cellW)/2; y0=(H-ROWS*cellH)/2;
   gch=new Uint16Array(COLS*ROWS); gcol=new Uint8Array(COLS*ROWS); gal=new Uint8Array(COLS*ROWS);
   SMASK=new Uint8Array(COLS*ROWS); SMCOL=new Uint8Array(COLS*ROWS); SMAL=new Uint8Array(COLS*ROWS);
