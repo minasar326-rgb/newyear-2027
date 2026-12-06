@@ -346,7 +346,7 @@ function drawYear(t,clock){
       else col=1;
       var al=255;
       if(!locked) al=Math.round(200*a+40);
-      if(locked && t>HIT) al=Math.round(255*(0.86+0.14*Math.sin(clock*1.6+cell[0]*0.1)));
+      if(locked && t>HIT) al=Math.round(255*(0.90+0.10*Math.sin(clock*1.6)));
       pushSolid(cell[0],cell[1],col,al);
     }
     if(age>0.5 && age<1.25){
